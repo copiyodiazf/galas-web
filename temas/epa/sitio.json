@@ -7,6 +7,9 @@
   "ciudad": "Villa Carlos Paz",
   "instagram": "epa_escuela_de_patin_artistico",
   "desgloseServicio": true,
+  "dosCuentas": {
+    "reparto": "parejo"
+  },
   "ayudaWhatsapp": "5493854414082",
   "mail": {
     "encabezado": "#050e45",
