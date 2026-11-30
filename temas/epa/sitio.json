@@ -6,6 +6,8 @@
   "direccion": "Villa Carlos Paz, Córdoba",
   "ciudad": "Villa Carlos Paz",
   "instagram": "epa_escuela_de_patin_artistico",
+  "desgloseServicio": true,
+  "ayudaWhatsapp": "5493854414082",
   "mail": {
     "encabezado": "#050e45",
     "sobrecabeza": "#ffd1e7",
@@ -41,7 +43,16 @@
       "imagen": "/assets/arte/arte-princesas-600.webp",
       "publicado": true,
       "artistas": [],
-      "tipos": [],
+      "tipos": [
+        {
+          "id": "general",
+          "nombre": "Entrada general",
+          "corto": "General",
+          "detalle": "Ubicación libre en las tribunas, por orden de llegada",
+          "precio": 10000,
+          "cupo": 100000
+        }
+      ],
       "hora": "20:00"
     }
   ],
@@ -150,15 +161,26 @@
       }
     ]
   },
+  "croquis": {
+    "titulo": "Croquis del lugar",
+    "texto": "Por dónde se entra, dónde quedan las tribunas y por dónde se sale a los foodtrucks.",
+    "imagen": "assets/croquis/croquis-mail.jpg",
+    "enlace": "Miralo animado en la página"
+  },
   "bienvenida": {
     "asunto": "{nombre}, ¡te damos la bienvenida a Sé la princesa que quieras ser!",
-    "titulo": "¡Hola, {nombre}! Qué alegría que estés acá",
+    "titulo": "¡Hola, {nombre}! Qué alegría que estés acá.",
     "parrafos": [
-      "Ya estás en el Estadio Arena y en un ratito empieza la magia. Esta noche las patinadoras de EPA, de nuestras sedes del Club Sarmiento, el Club Atlético Carlos Paz y el Club Martín Ferreyra, te van a llevar por los cuentos de princesas, sobre ruedas.",
-      "Detrás de cada coreografía hay un año entero de entrenamientos, caídas, abrazos y sueños. Hoy es su noche: aplaudí fuerte, emocionate y viví cada número con ellas.",
-      "Te dejamos el cronograma para que no te pierdas ningún número:"
+      "Hoy nuestra gran familia EPA se reúne para celebrar un año de aprendizajes, esfuerzo y sueños compartidos.",
+      "Detrás de cada coreografía hay una historia de superación, un equipo de profes que acompaña y una familia que alienta.",
+      "Esta noche también es tuya. Emocionate, aplaudí fuerte y disfrutá de cada momento."
     ],
-    "cierre": "¡Que disfrutes el show, {nombre}! Hoy cada una es la princesa que quiere ser.",
-    "firma": "Con cariño, EPA · Escuela de Patín Artístico"
+    "cierre": "Gracias por acompañarnos y ser parte de esta familia. Deseamos que esta noche se transforme en un recuerdo inolvidable.",
+    "remate": "¡Que comience la magia! ✦",
+    "firma": [
+      "Con cariño,",
+      "Equipo EPA ♥"
+    ],
+    "despedida": "Donde los sueños se construyen en equipo."
   }
 }

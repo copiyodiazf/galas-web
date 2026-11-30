@@ -62,6 +62,9 @@ app.use((req, res, next) => {
   if (req.headers['x-forwarded-proto'] === 'https') res.set('Strict-Transport-Security', 'max-age=15552000')
   next()
 })
+// Sin PUBLIC_URL, la dirección que da Render (RENDER_EXTERNAL_URL). En Rítmica PUBLIC_URL se cargó sin una letra
+// y los avisos de pago y los enlaces de los mails iban a una dirección que no existe (15/11/2026).
+if (!process.env.PUBLIC_URL && process.env.RENDER_EXTERNAL_URL) process.env.PUBLIC_URL = process.env.RENDER_EXTERNAL_URL
 // La API la usan solo las páginas del propio sitio. Los avisos de Chytapay no mandan "Origin"
 // (son de servidor a servidor): no les afecta.
 const ORIGENES = [process.env.PUBLIC_URL, process.env.FRONTEND_URL, ...String(process.env.ORIGENES_EXTRA || '').split(',')]
@@ -703,12 +706,35 @@ function cronogramaMailHtml() {
 const cronogramaMailTexto = () => !SITIO.cronograma ? '' : `${SITIO.cronograma.titulo.toUpperCase()}\n` + SITIO.cronograma.bloques.map(b =>
   b.numeros.map(x => `${b.hora} · ${x.n ? x.n + '. ' : ''}${x.titulo}${x.grupo || x.sede ? ` (${[x.grupo, x.sede].filter(Boolean).join(' · ')})` : ''}`).join('\n')).join('\n')
 
+// El croquis del lugar (sitio.json → "croquis"): la imagen va adjunta en línea y lleva a la sección animada de la página
+const CROQUIS_MAIL = SITIO.croquis && existsSync(join(TEMA_DIR, SITIO.croquis.imagen)) ? join(TEMA_DIR, SITIO.croquis.imagen) : null
+if (SITIO.croquis && !CROQUIS_MAIL) console.warn(`⚠️ sitio.json, croquis: no está la imagen ${SITIO.croquis.imagen} (el mail sale sin croquis)`)
+function croquisMailHtml() {
+  if (!CROQUIS_MAIL) return ''
+  const c = SITIO.croquis, url = `${FRONTEND_URL}/#croquis`
+  return `
+      <tr><td style="padding:12px 26px 0;">
+        <div style="font:800 12px/1.2 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:${MC.titulos};margin-bottom:8px;">${escapeHtml(c.titulo)}</div>
+        ${c.texto ? `<p style="font:400 14px/1.55 Arial,sans-serif;color:#3a334d;margin:0 0 10px;">${escapeHtml(c.texto)}</p>` : ''}
+        <a href="${url}" style="text-decoration:none;"><img src="cid:croquis" width="528" alt="${escapeHtml(c.titulo)}" style="display:block;width:100%;max-width:528px;height:auto;border:0;border-radius:12px;"></a>
+        ${c.enlace ? `<p style="margin:8px 0 0;font:700 13px/1.4 Arial,sans-serif;"><a href="${url}" style="color:${MC.acento};text-decoration:none;">${escapeHtml(c.enlace)} →</a></p>` : ''}
+      </td></tr>`
+}
+
 async function enviarMailBienvenida(orden) {
   const b = SITIO.bienvenida
   const t = await getTransporter()
   const ev = eventoDe(orden.evento)
   const nombre = nombreLindo(orden.nombre)
-  const conNombre = s => escapeHtml(s).replaceAll('{nombre}', escapeHtml(nombre))
+  // Los adornos de la ficha en los colores del logo: ✦ dorado y ♥ rosa (como texto, no emoji: se ven en cualquier correo)
+  const adornar = s => s.replace(/✦/g, '<span style="color:#f0b429;">✦</span>').replace(/♥︎?/g, `<span style="color:${MC.acento};">♥︎</span>`)
+  const conNombre = s => adornar(escapeHtml(s).replaceAll('{nombre}', escapeHtml(nombre)))
+  const despues = [
+    b.cierre && `<p style="font:400 15px/1.65 Arial,sans-serif;color:#3a334d;margin:0;">${conNombre(b.cierre)}</p>`,
+    b.remate && `<p style="font:800 21px/1.35 Arial,sans-serif;color:${MC.titulos};margin:16px 0 0;">${conNombre(b.remate)}</p>`,
+    b.firma && `<p style="font:400 15px/1.55 Arial,sans-serif;color:#3a334d;margin:16px 0 0;">${b.firma.map(conNombre).join('<br>')}</p>`,
+    b.despedida && `<p style="font:italic 700 15px/1.5 Georgia,'Times New Roman',serif;color:${MC.acento};margin:18px 0 0;padding-top:14px;border-top:1px solid #ece7f3;">${conNombre(b.despedida)}</p>`,
+  ].filter(Boolean).join('')
   const instagram = SITIO.instagram ? `
       <tr><td align="center" style="padding:20px 26px 0;">
         <a href="https://www.instagram.com/${encodeURIComponent(SITIO.instagram)}/" style="display:inline-block;${botonMail}font:800 14px/1 Arial,sans-serif;padding:13px 26px;border-radius:999px;">Compartí la noche en Instagram</a>
@@ -722,7 +748,8 @@ async function enviarMailBienvenida(orden) {
         ${b.parrafos.map(p => `<p style="font:400 15px/1.65 Arial,sans-serif;color:#3a334d;margin:12px 0 0;">${conNombre(p)}</p>`).join('')}
       </td></tr>
       ${cronogramaMailHtml()}
-      ${b.cierre ? `<tr><td style="padding:12px 26px 0;"><p style="font:700 15px/1.6 Arial,sans-serif;color:#1d1830;margin:0;">${conNombre(b.cierre)}</p>${b.firma ? `<p style="font:400 14px/1.5 Arial,sans-serif;color:#6f6886;margin:6px 0 0;">${conNombre(b.firma)}</p>` : ''}</td></tr>` : ''}
+      ${croquisMailHtml()}
+      ${despues ? `<tr><td style="padding:12px 26px 0;">${despues}</td></tr>` : ''}
       ${instagram}
       <tr><td align="center" style="padding:22px 26px 26px;">
         <div style="font:400 12px/1.6 Arial,sans-serif;color:#7d7590;">${escapeHtml(SITIO.nombre)}${SITIO.lema ? ' · ' + escapeHtml(SITIO.lema) : ''}</div>
@@ -730,9 +757,11 @@ async function enviarMailBienvenida(orden) {
     </table>
   </div>`
   const conNombreTxt = s => s.replaceAll('{nombre}', nombre)
-  const texto = [conNombreTxt(b.titulo), ...b.parrafos.map(conNombreTxt), cronogramaMailTexto(), b.cierre ? conNombreTxt(b.cierre) : '', b.firma ? conNombreTxt(b.firma) : '']
-    .filter(Boolean).join('\n\n')
-  const info = await t.sendMail({ from: remitente(), to: orden.email, subject: conNombreTxt(b.asunto), text: texto, html, attachments: adjuntoLogo() })
+  const croquisTxt = CROQUIS_MAIL ? `${SITIO.croquis.titulo.toUpperCase()}\n${SITIO.croquis.texto ? SITIO.croquis.texto + '\n' : ''}${FRONTEND_URL}/#croquis` : ''
+  const texto = [b.titulo, ...b.parrafos, cronogramaMailTexto(), croquisTxt, b.cierre, b.remate, b.firma?.join('\n'), b.despedida]
+    .filter(Boolean).map(conNombreTxt).join('\n\n')
+  const adjuntos = [...adjuntoLogo(), ...(CROQUIS_MAIL ? [{ filename: 'croquis.jpg', path: CROQUIS_MAIL, cid: 'croquis' }] : [])]
+  const info = await t.sendMail({ from: remitente(), to: orden.email, subject: conNombreTxt(b.asunto), text: texto, html, attachments: adjuntos })
   const vista = nodemailer.getTestMessageUrl(info)
   console.log(vista ? `💌 Bienvenida (vista previa): ${vista}` : `💌 Bienvenida enviada a ${orden.email}`)
 }
