@@ -42,7 +42,7 @@
       "nombre": "Sé la princesa que quieras ser",
       "subtitulo": "Show de Fin de Año · EPA Escuela de Patín Artístico",
       "fecha": "2026-12-13",
-      "puertas": "",
+      "puertas": "19 h",
       "imagen": "/assets/arte/arte-princesas-600.webp",
       "publicado": true,
       "artistas": [],
@@ -62,6 +62,16 @@
   "cronograma": {
     "titulo": "Cronograma del show",
     "bloques": [
+      {
+        "hora": "19:00",
+        "puertas": true,
+        "numeros": [
+          {
+            "titulo": "Apertura de puertas",
+            "grupo": "Ubicación libre en las tribunas, por orden de llegada"
+          }
+        ]
+      },
       {
         "hora": "20:00",
         "numeros": [
