@@ -15,7 +15,6 @@
   "familiaDe": {
     "etiqueta": "¿De qué patinadora son familiares?",
     "ejemplo": "Nombre y apellido",
-    "ayuda": "Así la escuela sabe de dónde viene cada compra. Si son de varias, ponelas todas; si no son familiares de ninguna, poné «Ninguna».",
     "obligatorio": true,
     "columna": "Patinadora"
   },
