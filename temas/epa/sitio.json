@@ -12,6 +12,12 @@
   },
   "ayudaWhatsapp": "5493854414082",
   "soporteWhatsapp": true,
+  "menores": "Las patinadoras no pagan entrada. El público paga desde los 10 años: los menores de 10 no pagan.",
+  "invitacion": {
+    "titulo": "Invitá a tu familia al Show EPA",
+    "saludo": "Hola, {para}: {de} te invita a que seas parte del Show EPA",
+    "descripcion": "Domingo 13 de diciembre, 20 h · Estadio Arena, Villa Carlos Paz. Tocá para ver tu invitación y sacar tus entradas."
+  },
   "familiaDe": {
     "etiqueta": "¿De qué patinadora son familiares?",
     "ejemplo": "Nombre y apellido",
